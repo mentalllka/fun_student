@@ -1,0 +1,4 @@
+# Профиль для запуска Java из IDEA с PostgreSQL из compose.yml.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:5433}/students_db

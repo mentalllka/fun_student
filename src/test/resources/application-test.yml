@@ -1,18 +1,20 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:student_tests;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:student_tests;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver
     username: sa
     password: ""
     hikari:
-      schema: PUBLIC
+      schema: public
       connection-init-sql: SELECT 1
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: validate
     properties:
       hibernate:
-        default_schema: PUBLIC
+        default_schema: students_schema
 logging:
+  file:
+    name: target/test-logs/student.log
   level:
     com.example.student.exception.GlobalExceptionHandler: OFF

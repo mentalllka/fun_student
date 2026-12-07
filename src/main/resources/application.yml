@@ -7,12 +7,37 @@ spring:
   application:
     name: student
   jpa:
-    hibernate.ddl-auto: update
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: students_schema
   datasource:
-    url: jdbc:postgresql://localhost:5432/students_db
-    username: postgres
-    password: postgres
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/students_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
     hikari:
       schema: students_schema
-      connection-init-sql: CREATE SCHEMA IF NOT EXISTS students_schema;
       connection-timeout: 10000
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    default-schema: students_schema
+    schemas: students_schema
+    create-schemas: true
+    # Переход с исходной базы Hibernate: версия 0, затем V1 и V2.
+    baseline-on-migrate: true
+    baseline-version: "0"
+    clean-disabled: true
+
+logging:
+  level:
+    root: INFO
+    com.example.student: ${APP_LOG_LEVEL:INFO}
+  file:
+    name: ${LOG_FILE:logs/student.log}
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+      total-size-cap: 100MB

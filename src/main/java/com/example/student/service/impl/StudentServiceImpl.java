@@ -7,12 +7,14 @@ import com.example.student.model.Student;
 import com.example.student.repository.StudentRepository;
 import com.example.student.service.StudentService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.MessageFormat;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class StudentServiceImpl implements StudentService {
     private final StudentRepository studentRepository;
@@ -21,19 +23,23 @@ public class StudentServiceImpl implements StudentService {
     @Transactional
     @Override
     public StudentResponse save(StudentRequest studentRequest) {
-        return studentMapper.studentToResponse(
+        StudentResponse response = studentMapper.studentToResponse(
                 studentRepository.save(studentMapper.requestToStudent(studentRequest)));
+        log.info("Student created: id={}", response.getId());
+        return response;
     }
 
     @Transactional(readOnly = true)
     @Override
     public StudentFullResponse findById(Long id) {
+        log.debug("Reading student: id={}", id);
         return studentMapper.studentToFullResponse(getStudentById(id));
     }
 
     @Transactional(readOnly = true)
     @Override
     public StudentResponseList findAll() {
+        log.debug("Reading student list");
         return studentMapper.studentListToStudentResponseList(studentRepository.findAll());
     }
 
@@ -43,12 +49,15 @@ public class StudentServiceImpl implements StudentService {
         Student existedStudent = getStudentById(id);
         if(request.getPhoneNumber() != null) existedStudent.setPhoneNumber(request.getPhoneNumber());
         if(request.getEmail() != null) existedStudent.setEmail(request.getEmail());
-        return studentMapper.studentToResponse(studentRepository.save(existedStudent));
+        StudentResponse response = studentMapper.studentToResponse(studentRepository.save(existedStudent));
+        log.info("Student contacts updated: id={}", id);
+        return response;
     }
 
     @Override
     public void deleteById(Long id) {
         studentRepository.deleteById(id);
+        log.info("Student deleted: id={}", id);
     }
 
     private Student getStudentById(Long id) {
